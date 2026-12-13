@@ -110,7 +110,7 @@ def format_yagpdb_line(game_folder, char_folder, sprite_count):
     repo_path = f"{game_folder}/{char_folder}"
     value = (
         f'(joinStr "|" (cslice "{repo_path}" '
-        f'"{display_name}" "{sprite_count}" $replyID))'
+        f'"{sprite_count}" $replyID))'
     )
     return f'    (sdict "label" "{display_name}" "value" {value})'
 
