@@ -1,0 +1,16 @@
+# Ignore all directories starting with an underscore
+_*/
+
+# Python cache & compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS & editor junk
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
