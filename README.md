@@ -1,15 +1,19 @@
 # 🎭 Danganronpa & ♠DICE Sprite Repository (`dr-sprites`)
 
-A collection of cropped half-body Danganronpa character sprites and auto-generated numbered contact sheets, structured for direct URL fetching in Discord visual-novel style roleplay bots (such as **YAGPDB**).
+A collection of Danganronpa character sprites and auto-generated numbered contact sheets, structured for direct URL fetching in Discord visual-novel style roleplay bots (such as **YAGPDB**).
 
 ---
 
 ## 📁 Repository Structure
 
-Sprites are organized into category folders by game or origin. Inside each category, every character has a dedicated lowercase folder containing their individual cropped sprites (`ct_sprite_X.png`) alongside a numbered reference contact sheet (`sheet.png`):
+Sprites are organized into category folders by game or origin. Inside each category, every character has a dedicated lowercase folder containing their individual sprites (`ct_sprite_X.png` or `.webp`) alongside a numbered reference contact sheet (`sheet.png`):
 
 ```text
 dr-sprites/
+├── make_sheets.py
+├── list_crop_folders.py
+├── folder_crop_modes.json
+├── restore_sprites.py
 ├── dr_1/
 │   ├── makoto/
 │   │   ├── ct_sprite_1.png
@@ -22,9 +26,11 @@ dr-sprites/
 ├── dr_ae/
 ├── dr_monokumas/
 ├── dr_shinri/
-├── rd_dice/          # (work in process)
-└── rd_custom/        # (work in process)
+├── rd_dice/          # (work in progress)
+└── rd_custom/        # (work in progress)
 ```
+
+> **Note:** Local backup folders starting with `_` (such as `_originals/`) are ignored by Git via `.gitignore` and are not tracked in the repository.
 
 ### 📂 Subfolder Guide
 
@@ -46,16 +52,45 @@ dr-sprites/
 All assets follow a predictable raw GitHub URL pattern so Discord bots can dynamically pull images without manual URL mapping:
 
 * **Numbered Contact Sheet:**
-  `https://githubusercontent.com<category>/<character>/sheet.png`
-* **Individual Half-Body Sprite:**
-  `https://githubusercontent.com<category>/<character>/ct_sprite_<number>.png`
+  `https://raw.githubusercontent.com/CritMe20/dr-sprites/main/<category>/<character>/sheet.png`
+* **Individual Sprite:**
+  `https://raw.githubusercontent.com/CritMe20/dr-sprites/main/<category>/<character>/ct_sprite_<number>.png`
 
 ---
 
-## 🛠️ How It Works
+## 🛠️ How It Works & Workflow
 
-1. **Sprite Processing (`make_sheets.py`):** Original full-body sprites are trimmed of transparent padding, cropped to half-body proportions (top 50% from head to waist), and compiled into a 5-column numbered reference grid (`sheet.png`) using Python and Pillow.
-2. **Discord Integration:** Players pick a category via Discord buttons, select a character from a dropdown menu, view the private contact sheet to choose a sprite number, and submit their dialogue through a modal to post a formatted RP message (with thread creation and reply support).
+1. **Discover & Configure Folders (`list_crop_folders.py`):**
+   ```cmd
+   python list_crop_folders.py
+   ```
+   Scans all game and character folders containing `.png` or `.webp` sprites (ignoring `_`-prefixed folders and `sheet.png`) and creates or updates `folder_crop_modes.json`. Existing settings are always preserved, and newly discovered folders are added with `""`.
+
+2. **Set Crop Modes (`folder_crop_modes.json`):**
+   Configure cropping per character folder instead of relying on automatic aspect-ratio detection:
+   * `"half_body"` — crops the contact sheet thumbnail to the upper half of the visible character.
+   * `"keep"` — preserves the full sprite without cropping.
+   * `""` (or omitted) — defaults to `"keep"`.
+
+   ```json
+   {
+       "dr_1/makoto": "half_body",
+       "dr_shinri/witch_himiko": "",
+       "dr_monokumas/monokuma": "keep"
+   }
+   ```
+
+3. **Generate Contact Sheets & YAGPDB Code (`make_sheets.py`):**
+   ```cmd
+   python make_sheets.py
+   ```
+   * Reads and validates `folder_crop_modes.json`.
+   * Builds a 5-column numbered reference grid (`sheet.png`) for each character using Python and Pillow **without permanently cropping source sprite files**.
+   * Keeps `_originals/` backups for recovery (`RESTORE_FROM_ORIGINALS` controls whether existing backups overwrite working sprites when regenerating).
+   * Prints ready-to-paste **YAGPDB `#71 \Arpgame-`** dropdown blocks and the **`dr_shinri` `#74 \Arpsend-`** `$customNames` dictionary.
+
+4. **Discord Integration:**
+   Players pick a category via Discord buttons, select a character from a dropdown menu, view the private contact sheet to choose a sprite number, and submit their dialogue through a modal to post a formatted RP message (with thread creation and reply support).
 
 ---
 
